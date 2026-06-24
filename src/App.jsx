@@ -1,124 +1,138 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { useState, useEffect } from 'react'
 import './App.css'
 import StarRating from './components/StarRating'
 
+const INITIAL_USERS = [
+  {
+    id: 1,
+    first_name: 'Juan',
+    last_name: 'Dela Cruz',
+    birthdate: '1995-01-15',
+    email: 'juan@email.com',
+    phone_number: '+63 912 345 6789',
+    photo: 'https://i.pravatar.cc/150?img=11',
+    rating: 4,
+  },
+  {
+    id: 2,
+    first_name: 'Maria',
+    last_name: 'Santos',
+    birthdate: '1998-06-22',
+    email: 'maria@email.com',
+    phone_number: '+63 998 888 7777',
+    photo: 'https://i.pravatar.cc/150?img=47',
+    rating: 5,
+  },
+  {
+    id: 3,
+    first_name: 'Carlos',
+    last_name: 'Reyes',
+    birthdate: '1990-03-08',
+    email: 'carlos@email.com',
+    phone_number: '+63 917 111 2222',
+    photo: 'https://i.pravatar.cc/150?img=52',
+    rating: 3,
+  },
+]
+
+// Simulates an API fetch — replace the body with a real fetch() call later
+function fetchUsers() {
+  return new Promise((resolve) => {
+    setTimeout(() => resolve(INITIAL_USERS), 2000)
+  })
+}
+
+function formatDate(dateStr) {
+  return new Date(dateStr).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
+
+function UserCard({ user, onRatingChange }) {
+  return (
+    <div className="user-card">
+      <div className="user-card-top">
+        <img
+          className="user-photo"
+          src={user.photo}
+          alt={`${user.first_name} ${user.last_name}`}
+        />
+        <div className="user-info">
+          <div className="user-name">
+            {user.first_name} {user.last_name}
+          </div>
+          <div className="user-detail">
+            <span>📅</span> {formatDate(user.birthdate)}
+          </div>
+          <div className="user-detail">
+            <span>✉️</span> {user.email}
+          </div>
+          <div className="user-detail">
+            <span>📞</span> {user.phone_number}
+          </div>
+        </div>
+      </div>
+
+      <hr className="user-card-divider" />
+
+      <div className="user-card-footer">
+        <StarRating
+          rating={user.rating}
+          onChange={(value) => onRatingChange(user.id, value)}
+        />
+        <div className="user-actions">
+          <button className="btn btn-view">View Profile</button>
+          <button className="btn btn-edit">Edit</button>
+          <button className="btn btn-delete">Delete</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function App() {
-  const [count, setCount] = useState(0)
-  const [rating, setRating] = useState(3)
+  const [users, setUsers] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetchUsers().then((data) => {
+      setUsers(data)
+      setLoading(false)
+    })
+  }, [])
+
+  function handleRatingChange(userId, newRating) {
+    setUsers((prev) =>
+      prev.map((u) => (u.id === userId ? { ...u, rating: newRating } : u))
+    )
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-        <StarRating rating={rating} onChange={setRating} />
-      </section>
+    <div className="app">
+      <div className="header">
+        <h1>Users</h1>
+        <button className="btn-add">+ Add User</button>
+      </div>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      {loading ? (
+        <div className="loading">
+          <div className="spinner" />
+          Loading users...
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
+      ) : (
+        <div className="user-list">
+          {users.map((user) => (
+            <UserCard
+              key={user.id}
+              user={user}
+              onRatingChange={handleRatingChange}
+            />
+          ))}
         </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      )}
+    </div>
   )
 }
 
