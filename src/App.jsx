@@ -7,6 +7,7 @@ import StarRating from './components/StarRating'
 
 function App() {
   const [count, setCount] = useState(0)
+  const [rating, setRating] = useState(3)
 
   return (
     <>
@@ -29,7 +30,7 @@ function App() {
         >
           Count is {count}
         </button>
-        <StarRating rating={3} />
+        <StarRating rating={rating} onChange={setRating} />
       </section>
 
       <div className="ticks"></div>
