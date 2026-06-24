@@ -1,6 +1,14 @@
 import StarRating from './StarRating'
+import type { User } from '../types'
 
-function formatDate(dateStr) {
+interface UserCardProps {
+    user: User
+    onRatingChange: (userId: number, newRating: number) => void
+    onEdit: (user: User) => void
+    onDelete: (userId: number) => void
+}
+
+function formatDate(dateStr: string): string {
     return new Date(dateStr).toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
@@ -8,7 +16,7 @@ function formatDate(dateStr) {
     })
 }
 
-function UserCard({ user, onRatingChange, onEdit, onDelete }) {
+function UserCard({ user, onRatingChange, onEdit, onDelete }: UserCardProps) {
     return (
         <div className="user-card">
             <div className="user-card-top">

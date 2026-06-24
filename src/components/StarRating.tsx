@@ -1,4 +1,9 @@
-function StarRating({ rating = 0, onChange }) {
+interface StarRatingProps {
+    rating?: number
+    onChange?: (value: number) => void
+}
+
+function StarRating({ rating = 0, onChange }: StarRatingProps) {
     return (
         <div style={{ display: 'inline-flex', gap: '4px' }}>
             {Array.from({ length: 5 }, (_, i) => (

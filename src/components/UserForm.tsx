@@ -1,7 +1,14 @@
 import { useState } from 'react'
 import StarRating from './StarRating'
+import type { UserFormData } from '../types'
 
-const EMPTY_USER = {
+interface UserFormProps {
+    user?: UserFormData
+    onSave: (userData: UserFormData) => void
+    onCancel: () => void
+}
+
+const EMPTY_USER: UserFormData = {
     id: '',
     first_name: '',
     last_name: '',
@@ -12,20 +19,20 @@ const EMPTY_USER = {
     rating: 0,
 }
 
-function UserForm({ user = EMPTY_USER, onSave, onCancel }) {
-    const [form, setForm] = useState({ ...EMPTY_USER, ...user })
-    const [errors, setErrors] = useState({})
+function UserForm({ user = EMPTY_USER, onSave, onCancel }: UserFormProps) {
+    const [form, setForm] = useState<UserFormData>({ ...EMPTY_USER, ...user })
+    const [errors, setErrors] = useState<Record<string, string>>({})
 
     const isEditing = Boolean(form.id)
 
-    function handleChange(e) {
+    function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
         const { name, value } = e.target
-        setForm((prev) => ({ ...prev, [name]: value }))
+        setForm((prev) => ({ ...prev, [name]: value } as UserFormData))
         setErrors((prev) => ({ ...prev, [name]: '' }))
     }
 
-    function validate() {
-        const next = {}
+    function validate(): Record<string, string> {
+        const next: Record<string, string> = {}
         if (!form.first_name.trim()) next.first_name = 'First name is required'
         if (!form.last_name.trim()) next.last_name = 'Last name is required'
         if (!form.birthdate) next.birthdate = 'Birthdate is required'
@@ -38,7 +45,7 @@ function UserForm({ user = EMPTY_USER, onSave, onCancel }) {
         return next
     }
 
-    function handleSubmit(e) {
+    function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault()
         const validationErrors = validate()
         if (Object.keys(validationErrors).length > 0) {

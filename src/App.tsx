@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import './App.css'
 import UserForm from './components/UserForm'
 import UserCard from './components/UserCard'
+import type { User, UserFormData } from './types'
 
 const INITIAL_USERS = [
   {
@@ -37,13 +38,13 @@ const INITIAL_USERS = [
 ]
 
 // Simulates an API fetch — replace the body with a real fetch() call later
-function fetchUsers() {
+function fetchUsers(): Promise<User[]> {
   return new Promise((resolve) => {
     setTimeout(() => resolve(INITIAL_USERS), 2000)
   })
 }
 
-const EMPTY_USER = {
+const EMPTY_USER: UserFormData = {
   id: '',
   first_name: '',
   last_name: '',
@@ -55,9 +56,9 @@ const EMPTY_USER = {
 }
 
 function App() {
-  const [users, setUsers] = useState([])
+  const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
-  const [formUser, setFormUser] = useState(null)
+  const [formUser, setFormUser] = useState<UserFormData | null>(null)
 
   useEffect(() => {
     fetchUsers().then((data) => {
@@ -66,25 +67,26 @@ function App() {
     })
   }, [])
 
-  function handleRatingChange(userId, newRating) {
+  function handleRatingChange(userId: number, newRating: number) {
     setUsers((prev) =>
       prev.map((u) => (u.id === userId ? { ...u, rating: newRating } : u))
     )
   }
 
-  function handleEdit(user) {
+  function handleEdit(user: User) {
     setFormUser(user)
   }
 
-  function handleDelete(userId) {
+  function handleDelete(userId: number) {
     setUsers((prev) => prev.filter((u) => u.id !== userId))
   }
 
-  function handleSave(userData) {
+  function handleSave(userData: UserFormData) {
     if (userData.id) {
       // Edit: replace existing user
+      const updated: User = { ...userData, id: userData.id }
       setUsers((prev) =>
-        prev.map((u) => (u.id === userData.id ? { ...userData } : u))
+        prev.map((u) => (u.id === updated.id ? updated : u))
       )
     } else {
       // Add: generate new id and append
