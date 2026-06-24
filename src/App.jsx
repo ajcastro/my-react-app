@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 import StarRating from './components/StarRating'
+import UserForm from './components/UserForm'
 
 const INITIAL_USERS = [
   {
@@ -50,13 +51,13 @@ function formatDate(dateStr) {
   })
 }
 
-function UserCard({ user, onRatingChange }) {
+function UserCard({ user, onRatingChange, onEdit, onDelete }) {
   return (
     <div className="user-card">
       <div className="user-card-top">
         <img
           className="user-photo"
-          src={user.photo}
+          src={user.photo || `https://i.pravatar.cc/150?u=${user.id}`}
           alt={`${user.first_name} ${user.last_name}`}
         />
         <div className="user-info">
@@ -84,17 +85,29 @@ function UserCard({ user, onRatingChange }) {
         />
         <div className="user-actions">
           <button className="btn btn-view">View Profile</button>
-          <button className="btn btn-edit">Edit</button>
-          <button className="btn btn-delete">Delete</button>
+          <button className="btn btn-edit" onClick={() => onEdit(user)}>Edit</button>
+          <button className="btn btn-delete" onClick={() => onDelete(user.id)}>Delete</button>
         </div>
       </div>
     </div>
   )
 }
 
+const EMPTY_USER = {
+  id: '',
+  first_name: '',
+  last_name: '',
+  birthdate: '',
+  email: '',
+  phone_number: '',
+  photo: '',
+  rating: 0,
+}
+
 function App() {
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
+  const [formUser, setFormUser] = useState(null)
 
   useEffect(() => {
     fetchUsers().then((data) => {
@@ -109,11 +122,35 @@ function App() {
     )
   }
 
+  function handleEdit(user) {
+    setFormUser(user)
+  }
+
+  function handleDelete(userId) {
+    setUsers((prev) => prev.filter((u) => u.id !== userId))
+  }
+
+  function handleSave(userData) {
+    if (userData.id) {
+      // Edit: replace existing user
+      setUsers((prev) =>
+        prev.map((u) => (u.id === userData.id ? { ...userData } : u))
+      )
+    } else {
+      // Add: generate new id and append
+      const newId = users.length > 0 ? Math.max(...users.map((u) => u.id)) + 1 : 1
+      setUsers((prev) => [...prev, { ...userData, id: newId }])
+    }
+    setFormUser(null)
+  }
+
   return (
     <div className="app">
       <div className="header">
         <h1>Users</h1>
-        <button className="btn-add">+ Add User</button>
+        <button className="btn-add" onClick={() => setFormUser(EMPTY_USER)}>
+          + Add User
+        </button>
       </div>
 
       {loading ? (
@@ -128,9 +165,19 @@ function App() {
               key={user.id}
               user={user}
               onRatingChange={handleRatingChange}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
             />
           ))}
         </div>
+      )}
+
+      {formUser !== null && (
+        <UserForm
+          user={formUser}
+          onSave={handleSave}
+          onCancel={() => setFormUser(null)}
+        />
       )}
     </div>
   )
